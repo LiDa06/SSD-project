@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables or .env."""
+    """settings from the environment or .env"""
 
     app_name: str = "Утиные истории API"
     database_url: str = (

@@ -1,1 +1,1 @@
-"""Application package for the Duck Stories order service."""
+"""order service package"""
