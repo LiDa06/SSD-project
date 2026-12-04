@@ -153,4 +153,3 @@ API и база запускаются через Docker Compose, запросы
 - [Проектные решения безопасности](design-decision.md)
 - [Вклад участников](CONTRIBUTIONS.md)
 - [Использование генеративного ИИ](AI_USAGE.md)
-- [Проверка целостности заказа](evidence/order-integrity.md)
