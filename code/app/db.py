@@ -1,6 +1,9 @@
+from collections.abc import Iterator
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine, text
+
+from sqlalchemy.orm import Session
 
 from app.config import get_settings
 
@@ -18,3 +21,8 @@ def check_database() -> None:
 
     with get_engine().connect() as connection:
         connection.execute(text("SELECT 1"))
+
+
+def get_db() -> Iterator[Session]:
+    with Session(get_engine(), expire_on_commit=False) as session:
+        yield session

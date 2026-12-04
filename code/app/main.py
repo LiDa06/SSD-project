@@ -1,6 +1,9 @@
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
+from app import auth, catalog, customer_orders, staff_orders
 from app.config import get_settings
 from app.db import check_database
 
@@ -8,8 +11,8 @@ settings = get_settings()
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.1.0",
-    description="Минимальная запускаемая основа сервиса заказов «Утиные истории».",
+    version="0.2.0",
+    description="Сервис заказов «Утиные истории».",
 )
 
 
@@ -35,3 +38,17 @@ def health() -> dict[str, str]:
         ) from exc
 
     return {"status": "ok", "database": "ok"}
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
+    details = [
+        {"loc": item["loc"], "type": item["type"], "msg": item["msg"]}
+        for item in error.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": details})
+
+
+app.include_router(auth.router)
+app.include_router(catalog.router)
+app.include_router(customer_orders.router)
+app.include_router(staff_orders.router)
