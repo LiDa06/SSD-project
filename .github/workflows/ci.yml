@@ -1,0 +1,91 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: duck_test
+          POSTGRES_USER: duck_test
+          POSTGRES_PASSWORD: local_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U duck_test -d duck_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    defaults:
+      run:
+        working-directory: code
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://duck_test:local_ci_only@127.0.0.1:5432/duck_test
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Install and verify dependencies
+        run: |
+          mkdir -p test-results
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+          python -m pip freeze > test-results/packages.txt
+          git rev-parse HEAD > test-results/commit.txt
+          printf 'PostgreSQL: ' > test-results/database.txt
+          python -c "import os, psycopg; print(psycopg.connect(os.environ['TEST_DATABASE_URL'].replace('+psycopg', '')).info.server_version)" >> test-results/database.txt
+      - name: Compile and run tests
+        run: |
+          python -m compileall -q app
+          python -m pytest -ra --junitxml=test-results/pytest.xml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: tests-${{ github.sha }}
+          path: code/test-results/
+          if-no-files-found: warn
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build and run the local stack
+        run: |
+          mkdir -p test-results
+          cp .env.example .env
+          docker compose up --build --wait --wait-timeout 90
+          docker compose ps > test-results/compose.txt
+          docker image inspect "$(docker compose images -q api)" --format '{{.Id}}' > test-results/image-id.txt
+          docker compose exec -T api python -m pip freeze > test-results/image-packages.txt
+          git rev-parse HEAD > test-results/commit.txt
+          python scripts/smoke.py > test-results/smoke.json
+      - name: Record logs and stop the stack
+        if: always()
+        run: |
+          docker compose logs --no-color > test-results/compose.log
+          docker compose down
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: compose-${{ github.sha }}
+          path: code/test-results/
+          if-no-files-found: warn
