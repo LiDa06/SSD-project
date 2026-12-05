@@ -1,9 +1,16 @@
 import os
+from hashlib import sha256
+from secrets import token_urlsafe
+from time import time
 from uuid import uuid4
 
 import pytest
-from app.models import Base
+from app.db import get_db
+from app.main import app
+from app.models import AccessSession, Base, User
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 from sqlalchemy.schema import CreateSchema, DropSchema
 
@@ -41,3 +48,37 @@ def engine(tmp_path):
         yield local
     finally:
         local.dispose()
+
+
+@pytest.fixture
+def client(engine):
+    def get_test_db():
+        with Session(engine, expire_on_commit=False) as db:
+            yield db
+
+    app.dependency_overrides[get_db] = get_test_db
+    try:
+        with TestClient(app) as http:
+            yield http
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def identity(engine):
+    def create(login, role):
+        token = token_urlsafe(32)
+        with Session(engine) as db, db.begin():
+            user = User(login=login, role=role, password_hash="unused")
+            db.add(user)
+            db.flush()
+            db.add(
+                AccessSession(
+                    digest=sha256(token.encode("ascii")).hexdigest(),
+                    user_id=user.id,
+                    expires_at=int(time()) + 600,
+                )
+            )
+        return {"Authorization": f"Bearer {token}"}
+
+    return create
