@@ -157,3 +157,5 @@ API и база запускаются через Docker Compose, запросы
 - [Проверка доступа клиента](evidence/customer-access.md)
 - [Проверка сессии](evidence/session.md)
 - [Проверка целостности состояния](evidence/order-state.md)
+- [Реестр находок и решений](findings-register.md)
+- [Цепочки автоматизированной проверки](evidence/verification.md)
