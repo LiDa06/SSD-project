@@ -2,21 +2,20 @@
 
 ## Окружение
 
-Для стенда нужны Docker Engine с Linux-контейнерами и Docker Compose v2, для тестов вне Docker нужен Python 3.12. Команды после перехода из корня выполняются в каталоге `code`.
+Для стенда нужны Docker Engine с Linux-контейнерами и Docker Compose v2 с поддержкой `--wait`. Для тестов вне Docker нужен Python 3.12. Команды после перехода из корня выполняются в каталоге `code`.
 
 ## Запуск
 
 ```powershell
 cd code
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
-docker compose run --build --rm api python -m app.bootstrap
-docker compose up --build -d
-curl.exe --fail http://localhost:8000/health
+docker compose up --build --wait
+python scripts/smoke.py
 ```
 
-В Bash для копирования используется `test -f .env || cp .env.example .env`. Параметры из `.env.example` предназначены для учебного стенда. `app.bootstrap` создаёт отсутствующие таблицы.
+В Bash для копирования используется `test -f .env || cp .env.example .env`. Параметры из `.env.example` предназначены для учебного стенда. При первом запуске создаются отсутствующие таблицы. PostgreSQL доступна в сети Compose, API опубликован на адресе `127.0.0.1`.
 
-`GET /health` возвращает `{"status":"ok","database":"ok"}`. Swagger UI доступен по адресу `http://127.0.0.1:8000/docs`.
+`GET /health` возвращает `{"status":"ok","database":"ok"}`. Swagger UI доступен по адресу `http://127.0.0.1:8000/docs`. `smoke.py` также проверяет доступность каталога и публикацию маршрутов заказов.
 
 ## Проверка ядра
 
@@ -37,3 +36,5 @@ python -m pytest -ra
 ```
 
 Без `TEST_DATABASE_URL` используется временная SQLite, а проверка перекрывающихся транзакций помечается как пропущенная. Для полного прогона задаётся URL отдельной PostgreSQL 16. Тестовой учётной записи требуется право создавать схемы. Схема каждой проверки удаляется после её завершения.
+
+При запуске [Build and test](../.github/workflows/ci.yml) в GitHub Actions используется PostgreSQL. В артефактах сохраняются отчёт JUnit, список пакетов, коммит, сведения о стенде и результат проверки образа.
