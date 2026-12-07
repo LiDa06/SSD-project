@@ -159,3 +159,4 @@ API и база запускаются через Docker Compose, запросы
 - [Проверка целостности состояния](evidence/order-state.md)
 - [Реестр находок и решений](findings-register.md)
 - [Цепочки автоматизированной проверки](evidence/verification.md)
+- [Зависимости и образ](evidence/supply.md)
