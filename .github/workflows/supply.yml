@@ -40,6 +40,25 @@ jobs:
       - name: Scan the built image
         if: always() && steps.build.outcome == 'success'
         run: bash code/scripts/image-scan.sh
+      - name: Observe the scanned image on the isolated stack
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          report=.rbpo-reports/supply
+          export COMPOSE_PROJECT_NAME=duck-supply
+          compose=(docker compose --env-file code/.env.example -f code/docker-compose.yml -f code/ci-image.yml)
+          trap '"${compose[@]}" down' EXIT
+          "${compose[@]}" up --no-build --wait --wait-timeout 90
+          running_image="$(docker image inspect "$("${compose[@]}" images -q api)" --format '{{.Id}} {{.Os}}/{{.Architecture}}')"
+          test "$running_image" = "$(cat "$report/image-id.txt")"
+          export STAND_EMPLOYEE_LOGIN=workflow-employee
+          STAND_EMPLOYEE_PASSWORD="$(python -c 'from secrets import token_urlsafe; print(token_urlsafe(24))')"
+          export STAND_EMPLOYEE_PASSWORD
+          printf '%s\n%s\n' "$STAND_EMPLOYEE_PASSWORD" "$STAND_EMPLOYEE_PASSWORD" \
+            | "${compose[@]}" exec -T api python -m app.create_employee "$STAND_EMPLOYEE_LOGIN"
+          python code/scripts/smoke.py > "$report/smoke.json"
+          python code/scripts/record_http.py > "$report/http.json"
+          ZAP_NETWORK="${COMPOSE_PROJECT_NAME}_default" bash code/scripts/zap-passive.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

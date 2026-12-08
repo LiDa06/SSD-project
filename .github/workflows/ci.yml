@@ -78,6 +78,14 @@ jobs:
           docker compose exec -T api python -m pip freeze > test-results/image-packages.txt
           git rev-parse HEAD > test-results/commit.txt
           python scripts/smoke.py > test-results/smoke.json
+      - name: Record normal authenticated HTTP responses
+        run: |
+          export STAND_EMPLOYEE_LOGIN=workflow-employee
+          STAND_EMPLOYEE_PASSWORD="$(python -c 'from secrets import token_urlsafe; print(token_urlsafe(24))')"
+          export STAND_EMPLOYEE_PASSWORD
+          printf '%s\n%s\n' "$STAND_EMPLOYEE_PASSWORD" "$STAND_EMPLOYEE_PASSWORD" \
+            | docker compose exec -T api python -m app.create_employee "$STAND_EMPLOYEE_LOGIN"
+          python scripts/record_http.py > test-results/http.json
       - name: Record logs and stop the stack
         if: always()
         run: |

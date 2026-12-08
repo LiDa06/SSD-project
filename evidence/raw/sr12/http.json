@@ -1,0 +1,167 @@
+{
+  "responses": [
+    {
+      "method": "GET",
+      "route": "/health",
+      "status": 200,
+      "authenticated": false,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "GET",
+      "route": "/openapi.json",
+      "status": 200,
+      "authenticated": false,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "POST",
+      "route": "/sessions",
+      "status": 200,
+      "authenticated": false,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "POST",
+      "route": "/accounts",
+      "status": 201,
+      "authenticated": false,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "POST",
+      "route": "/sessions",
+      "status": 200,
+      "authenticated": false,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "POST",
+      "route": "/products",
+      "status": 201,
+      "authenticated": true,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "GET",
+      "route": "/products",
+      "status": 200,
+      "authenticated": false,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "GET",
+      "route": "/products/management",
+      "status": 200,
+      "authenticated": true,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "POST",
+      "route": "/orders",
+      "status": 201,
+      "authenticated": true,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "GET",
+      "route": "/orders",
+      "status": 200,
+      "authenticated": true,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "GET",
+      "route": "/staff/orders",
+      "status": 200,
+      "authenticated": true,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "POST",
+      "route": "/staff/orders/{order_id}/accept",
+      "status": 204,
+      "authenticated": true,
+      "content_type": null,
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "POST",
+      "route": "/staff/orders/{order_id}/complete",
+      "status": 204,
+      "authenticated": true,
+      "content_type": null,
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "GET",
+      "route": "/orders/{order_id}",
+      "status": 200,
+      "authenticated": true,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "PUT",
+      "route": "/products/{product_id}",
+      "status": 200,
+      "authenticated": true,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "GET",
+      "route": "/orders/{order_id}",
+      "status": 200,
+      "authenticated": true,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "POST",
+      "route": "/orders",
+      "status": 201,
+      "authenticated": true,
+      "content_type": "application/json",
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    },
+    {
+      "method": "POST",
+      "route": "/orders/{order_id}/cancel",
+      "status": 204,
+      "authenticated": true,
+      "content_type": null,
+      "cache_control": null,
+      "content_type_options": "nosniff"
+    }
+  ],
+  "completed_total_price": 260
+}
