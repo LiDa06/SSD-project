@@ -1,0 +1,49 @@
+name: Dependencies and container
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+      IMAGE_TAG: duck-orders:${{ github.sha }}
+      SCAN_TEMP: ${{ runner.temp }}/duck-image
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build exact object for all checks
+        id: build
+        run: |
+          report=.rbpo-reports/supply
+          mkdir -p "$report" "$SCAN_TEMP"
+          git rev-parse HEAD > "$report/commit.txt"
+          docker build --pull --tag "$IMAGE_TAG" code
+          docker image inspect "$IMAGE_TAG" --format '{{.Id}} {{.Os}}/{{.Architecture}}' > "$report/image-id.txt"
+          docker run --rm "$TRIVY_IMAGE" --version > "$report/tool.txt"
+          docker image inspect "$TRIVY_IMAGE" --format '{{.Id}}' >> "$report/tool.txt"
+          docker save -o "$SCAN_TEMP/image.tar" "$IMAGE_TAG"
+      - name: Scan resolved Python dependencies
+        if: always() && steps.build.outcome == 'success'
+        run: bash code/scripts/sca.sh
+      - name: Export software bill of materials
+        if: always() && steps.build.outcome == 'success'
+        run: bash code/scripts/sbom.sh
+      - name: Scan the built image
+        if: always() && steps.build.outcome == 'success'
+        run: bash code/scripts/image-scan.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: supply-${{ github.sha }}
+          include-hidden-files: true
+          path: .rbpo-reports/supply/
+          if-no-files-found: warn

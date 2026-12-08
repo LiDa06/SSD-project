@@ -1,0 +1,26 @@
+{
+  "/health": {
+    "status": 200
+  },
+  "/products": {
+    "status": 200
+  },
+  "/openapi.json": {
+    "status": 200,
+    "routes": [
+      "/",
+      "/accounts",
+      "/health",
+      "/orders",
+      "/orders/{order_id}",
+      "/orders/{order_id}/cancel",
+      "/products",
+      "/products/management",
+      "/products/{product_id}",
+      "/sessions",
+      "/staff/orders",
+      "/staff/orders/{order_id}/accept",
+      "/staff/orders/{order_id}/complete"
+    ]
+  }
+}
