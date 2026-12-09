@@ -1,0 +1,3 @@
+services:
+  api:
+    image: ${IMAGE_TAG:?Set the CI image tag}
