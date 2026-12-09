@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.180" timestamp="2026-12-01T07:47:45.426472+00:00" hostname="0c5cffa91bde"><testcase classname="tests.test_response_headers" name="test_api_responses_instruct_browsers_to_keep_the_declared_type" time="0.114"><failure message="KeyError: 'x-content-type-options'">client = &lt;starlette.testclient.TestClient object at 0x7f1abb215550&gt;
+
+    def test_api_responses_instruct_browsers_to_keep_the_declared_type(client):
+        for path, status in (("/openapi.json", 200), ("/orders", 401)):
+            response = client.get(path)
+            assert response.status_code == status
+            assert response.headers["content-type"] == "application/json"
+&gt;           assert response.headers["x-content-type-options"] == "nosniff"
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_response_headers.py:6: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Headers({'content-length': '10701', 'content-type': 'application/json'})
+key = 'x-content-type-options'
+
+    def __getitem__(self, key: str) -&gt; str:
+        """
+        Return a single header value.
+    
+        If there are multiple headers with the same key, then we concatenate
+        them with commas. See: https://tools.ietf.org/html/rfc7230#section-3.2.2
+        """
+        normalized_key = key.lower().encode(self.encoding)
+    
+        items = [
+            header_value.decode(self.encoding)
+            for _, header_key, header_value in self._list
+            if header_key == normalized_key
+        ]
+    
+        if items:
+            return ", ".join(items)
+    
+&gt;       raise KeyError(key)
+E       KeyError: 'x-content-type-options'
+
+/home/appuser/.local/lib/python3.12/site-packages/httpx/_models.py:302: KeyError</failure></testcase></testsuite></testsuites>

@@ -1,6 +1,8 @@
+from collections.abc import Awaitable, Callable
+
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import auth, catalog, customer_orders, staff_orders
@@ -38,6 +40,16 @@ def health() -> dict[str, str]:
         ) from exc
 
     return {"status": "ok", "database": "ok"}
+
+@app.middleware("http")
+async def preserve_response_media_type(
+    request: Request,
+    call_next: Callable[[Request], Awaitable[Response]],
+) -> Response:
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
