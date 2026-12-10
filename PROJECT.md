@@ -161,3 +161,5 @@ API и база запускаются через Docker Compose, запросы
 - [Цепочки автоматизированной проверки](evidence/verification.md)
 - [Зависимости и образ](evidence/supply.md)
 - [Наблюдения за работающим API](evidence/dynamic.md)
+- [Индекс свидетельств](evidence-index.md)
+- [Решение о выпуске](release-decision.md)
