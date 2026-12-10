@@ -1,0 +1,13 @@
+{
+  "api_uid": 100,
+  "effective_capabilities": "0000000000000000",
+  "no_new_privileges": true,
+  "database": {
+    "api_role": "duck_api",
+    "rolsuper": false,
+    "rolcreatedb": false,
+    "rolcreaterole": false,
+    "rolreplication": false,
+    "postgres_version": "16.16"
+  }
+}
