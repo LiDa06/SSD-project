@@ -1,0 +1,4 @@
+libxml2-2.13.9-r5 x86_64 {libxml2} (MIT) [installed]
+su-exec-0.3-r0 x86_64 {su-exec} (MIT) [installed]
+			exec su-exec postgres "$BASH_SOURCE" "$@"
+postgres (PostgreSQL) 16.16
