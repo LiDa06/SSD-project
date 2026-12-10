@@ -1,4 +1,4 @@
-name: Dependencies and container
+name: Release checks
 
 on:
   push:
@@ -9,60 +9,75 @@ permissions:
   contents: read
 
 jobs:
-  analyze:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
       IMAGE_TAG: duck-orders:${{ github.sha }}
-      SCAN_TEMP: ${{ runner.temp }}/duck-image
+      DB_IMAGE_TAG: duck-orders-db:${{ github.sha }}
+      TEST_IMAGE_TAG: duck-orders-test:${{ github.sha }}
+      SCAN_TEMP: ${{ runner.temp }}/duck-release
+      COMPOSE_PROJECT_NAME: duck-release
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - name: Build exact object for all checks
-        id: build
+      - name: Build and record the candidate
         run: |
           report=.rbpo-reports/supply
-          mkdir -p "$report" "$SCAN_TEMP"
+          mkdir -p "$report" "$SCAN_TEMP/cache"
           git rev-parse HEAD > "$report/commit.txt"
-          docker build --pull --tag "$IMAGE_TAG" code
-          docker image inspect "$IMAGE_TAG" --format '{{.Id}} {{.Os}}/{{.Architecture}}' > "$report/image-id.txt"
-          docker run --rm "$TRIVY_IMAGE" --version > "$report/tool.txt"
-          docker image inspect "$TRIVY_IMAGE" --format '{{.Id}}' >> "$report/tool.txt"
-          docker save -o "$SCAN_TEMP/image.tar" "$IMAGE_TAG"
-      - name: Scan resolved Python dependencies
-        if: always() && steps.build.outcome == 'success'
-        run: bash code/scripts/sca.sh
-      - name: Export software bill of materials
-        if: always() && steps.build.outcome == 'success'
-        run: bash code/scripts/sbom.sh
-      - name: Scan the built image
-        if: always() && steps.build.outcome == 'success'
-        run: bash code/scripts/image-scan.sh
-      - name: Observe the scanned image on the isolated stack
-        if: always() && steps.build.outcome == 'success'
-        shell: bash
+          git status --porcelain --untracked-files=no > "$report/tree.txt"
+          docker build --platform linux/amd64 --tag "$IMAGE_TAG" code
+          docker build --platform linux/amd64 --target test --tag "$TEST_IMAGE_TAG" code
+          docker build --platform linux/amd64 -f code/Dockerfile.postgres --tag "$DB_IMAGE_TAG" code
+          docker image inspect "$IMAGE_TAG" --format '{{.Id}}' > "$report/api-id.txt"
+          docker image inspect "$DB_IMAGE_TAG" --format '{{.Id}}' > "$report/db-id.txt"
+          docker run --rm "$TRIVY_IMAGE" --version > "$report/trivy-version.txt"
+          docker run --rm -v "$SCAN_TEMP/cache:/root/.cache/trivy" "$TRIVY_IMAGE" \
+            image --download-db-only --no-progress \
+            --db-repository mirror.gcr.io/aquasec/trivy-db:2 \
+            --db-repository ghcr.io/aquasecurity/trivy-db:2
+          cp "$SCAN_TEMP/cache/db/metadata.json" "$report/trivy-db.json"
+      - name: Scan dependencies and both images
         run: |
           report=.rbpo-reports/supply
-          export COMPOSE_PROJECT_NAME=duck-supply
+          bash code/scripts/sca.sh
+          for target in api db; do
+            ref="$IMAGE_TAG"
+            if [ "$target" = db ]; then ref="$DB_IMAGE_TAG"; fi
+            docker save -o "$SCAN_TEMP/$target.tar" "$ref"
+            docker run --rm -v "$SCAN_TEMP:/input:ro" "$TRIVY_IMAGE" \
+              image --input "/input/$target.tar" --format cyclonedx > "$report/$target-sbom.json"
+            docker run --rm -v "$SCAN_TEMP:/input:ro" -v "$SCAN_TEMP/cache:/root/.cache/trivy" "$TRIVY_IMAGE" \
+              image --input "/input/$target.tar" --skip-db-update --scanners vuln --format json > "$report/$target-scan.json"
+          done
+      - name: Run tests and observe the scanned images
+        run: |
+          report=.rbpo-reports/supply
           compose=(docker compose --env-file code/.env.example -f code/docker-compose.yml -f code/ci-image.yml)
-          trap '"${compose[@]}" down' EXIT
+          trap '"${compose[@]}" down -v' EXIT
           "${compose[@]}" up --no-build --wait --wait-timeout 90
-          running_image="$(docker image inspect "$("${compose[@]}" images -q api)" --format '{{.Id}} {{.Os}}/{{.Architecture}}')"
-          test "$running_image" = "$(cat "$report/image-id.txt")"
+          test "$(docker inspect "$("${compose[@]}" ps -q api)" --format '{{.Image}}')" = "$(cat "$report/api-id.txt")"
+          test "$(docker inspect "$("${compose[@]}" ps -q db)" --format '{{.Image}}')" = "$(cat "$report/db-id.txt")"
+          test "$(docker inspect "$("${compose[@]}" ps -q api)" --format '{{.HostConfig.ReadonlyRootfs}}')" = true
+          test "$(docker inspect "$("${compose[@]}" ps -q db)" --format '{{len .HostConfig.PortBindings}}')" = 0
+          "${compose[@]}" exec -T api python -m app.check_runtime > "$report/runtime.json"
+          docker run --rm --network "${COMPOSE_PROJECT_NAME}_default" -v "$PWD/$report:/report" \
+            -e TEST_DATABASE_URL=postgresql+psycopg://duck_user:duck_dev_password@db:5432/duck_orders \
+            "$TEST_IMAGE_TAG" python -m pytest -ra --junitxml=/report/pytest.xml
           export STAND_EMPLOYEE_LOGIN=workflow-employee
           STAND_EMPLOYEE_PASSWORD="$(python -c 'from secrets import token_urlsafe; print(token_urlsafe(24))')"
           export STAND_EMPLOYEE_PASSWORD
           printf '%s\n%s\n' "$STAND_EMPLOYEE_PASSWORD" "$STAND_EMPLOYEE_PASSWORD" \
             | "${compose[@]}" exec -T api python -m app.create_employee "$STAND_EMPLOYEE_LOGIN"
           python code/scripts/smoke.py > "$report/smoke.json"
-          python code/scripts/record_http.py > "$report/http.json"
           ZAP_NETWORK="${COMPOSE_PROJECT_NAME}_default" bash code/scripts/zap-passive.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: supply-${{ github.sha }}
+          name: release-${{ github.sha }}
           include-hidden-files: true
           path: .rbpo-reports/supply/
           if-no-files-found: warn

@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 12
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:16-alpine3.24@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
         env:
           POSTGRES_DB: duck_test
           POSTGRES_USER: duck_test
@@ -75,7 +75,7 @@ jobs:
           docker compose up --build --wait --wait-timeout 90
           docker compose ps > test-results/compose.txt
           docker image inspect "$(docker compose images -q api)" --format '{{.Id}}' > test-results/image-id.txt
-          docker compose exec -T api python -m pip freeze > test-results/image-packages.txt
+          docker compose exec -T api python -c 'from importlib.metadata import distributions; print("\n".join(sorted("%s==%s" % (d.metadata["Name"], d.version) for d in distributions())))' > test-results/image-packages.txt
           git rev-parse HEAD > test-results/commit.txt
           python scripts/smoke.py > test-results/smoke.json
       - name: Record normal authenticated HTTP responses
