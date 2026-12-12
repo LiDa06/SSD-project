@@ -1,0 +1,44 @@
+[
+  {
+    "RuleID": "generic-api-key",
+    "File": "evidence/raw/sr11-image/after.json",
+    "StartLine": 62,
+    "EndLine": 62,
+    "Commit": "5061f6ff34d7d05ff3ee0d8d429b7dcacb38a700"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": "evidence/raw/sr11-image/after.json",
+    "StartLine": 174,
+    "EndLine": 174,
+    "Commit": "5061f6ff34d7d05ff3ee0d8d429b7dcacb38a700"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": "evidence/raw/sr12/image-scan.json",
+    "StartLine": 62,
+    "EndLine": 62,
+    "Commit": "5061f6ff34d7d05ff3ee0d8d429b7dcacb38a700"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": "evidence/raw/sr12/image-scan.json",
+    "StartLine": 174,
+    "EndLine": 174,
+    "Commit": "5061f6ff34d7d05ff3ee0d8d429b7dcacb38a700"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": "evidence/raw/sr11-image/before.json",
+    "StartLine": 61,
+    "EndLine": 61,
+    "Commit": "5061f6ff34d7d05ff3ee0d8d429b7dcacb38a700"
+  },
+  {
+    "RuleID": "generic-api-key",
+    "File": "evidence/raw/sr11-image/before.json",
+    "StartLine": 167,
+    "EndLine": 167,
+    "Commit": "5061f6ff34d7d05ff3ee0d8d429b7dcacb38a700"
+  }
+]
