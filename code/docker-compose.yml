@@ -1,25 +1,60 @@
+x-db-image: &db-image
+  image: ${DB_IMAGE_TAG:-duck-orders-db:sr14-local}
+  platform: linux/amd64
+
 services:
   db:
-    image: postgres:16-alpine
+    <<: *db-image
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 3s
       timeout: 5s
       retries: 15
 
-  api:
-    build: .
+  db-provision:
+    <<: *db-image
+    pull_policy: never
+    entrypoint: ["/bin/sh", "/usr/local/bin/db-provision.sh"]
     environment:
-      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGDATABASE: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      APP_DB_USER: ${APP_DB_USER:-duck_api}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-duck_local_api}
     depends_on:
       db:
         condition: service_healthy
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+
+  api:
+    build: .
+    platform: linux/amd64
+    environment:
+      DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-duck_api}:${APP_DB_PASSWORD:-duck_local_api}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+      db-provision:
+        condition: service_completed_successfully
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

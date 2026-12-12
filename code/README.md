@@ -2,39 +2,29 @@
 
 ## Окружение
 
-Для стенда нужны Docker Engine с Linux-контейнерами и Docker Compose v2 с поддержкой `--wait`. Для тестов вне Docker нужен Python 3.12. Команды после перехода из корня выполняются в каталоге `code`.
+Нужны Docker Engine и Docker Compose v2. Образы собираются для Linux amd64. Для HTTP-проверки со стороны хоста нужен Python 3.12. Команды выполняются из каталога `code`.
 
 ## Запуск
 
 ```powershell
-cd code
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
-docker compose up --build --wait
+docker compose --env-file .env up --build --wait
 python scripts/smoke.py
 ```
 
-В Bash для копирования используется `test -f .env || cp .env.example .env`. Параметры из `.env.example` предназначены для учебного стенда. При первом запуске создаются отсутствующие таблицы. PostgreSQL доступна в сети Compose, API опубликован на адресе `127.0.0.1`.
+Ответ `GET http://127.0.0.1:8000/health` содержит `{"status":"ok","database":"ok"}`. Swagger UI доступен по адресу `http://127.0.0.1:8000/docs`. Порт PostgreSQL на хосте не публикуется.
 
-`GET /health` возвращает `{"status":"ok","database":"ok"}`. Swagger UI доступен по адресу `http://127.0.0.1:8000/docs`. `smoke.py` также проверяет доступность каталога и публикацию маршрутов заказов.
+Значения в `.env.example` рассчитаны на синтетические данные. При запуске `db-provision` выдаёт отдельной роли приложения права на таблицы и последовательности. При повторном запуске ранее созданные записи остаются в томе. Для существующего тома используются прежние имя базы и учётная запись `POSTGRES_USER`. Параметры `APP_DB_USER` и `APP_DB_PASSWORD` задаются отдельно. Для локального пароля приложения используйте буквы, цифры и знаки `-`, `_`, `.`, `~`, чтобы его можно было включить в URL подключения.
 
 ## Проверка ядра
 
-1. Учебная учётная запись сотрудника создаётся командой `docker compose exec api python -m app.create_employee demo-employee`. Пароль вводится в ответ на приглашение.
-2. Для сотрудника в Swagger UI получается токен через `POST /sessions` и вводится в Authorize. Товар создаётся через `POST /products`. Цена указывается в копейках, например `130`.
-3. Клиент регистрируется через `POST /accounts`. После входа токен в Swagger заменяется на клиентский. В `POST /orders` передаются идентификатор товара и количество. Заказ появляется в `GET /orders`.
-4. С токеном сотрудника открывается `GET /staff/orders`, после чего последовательно вызываются принятие и завершение заказа. Обе операции дают `204`. Владелец видит статус `Completed`.
+1. Создайте учебную учётную запись сотрудника командой `docker compose exec api python -m app.create_employee demo-employee`.
+2. Выполните `POST /sessions` от сотрудника, введите токен через Authorize и создайте товар в `POST /products`. Цена передаётся в копейках, например `130`.
+3. Зарегистрируйте клиента в `POST /accounts`, войдите и замените токен в Swagger. Оформите заказ в `POST /orders`.
+4. От имени сотрудника откройте `GET /staff/orders`, примите заказ и завершите обработку. При чтении от клиента заказ будет иметь статус `Completed`.
 
-Команда `docker compose down` останавливает стенд. Данные остаются в томе PostgreSQL.
+Команда `docker compose down` останавливает сервисы, сохраняя учебный том.
 
-## Автоматические тесты
+## Повтор проверки кандидата
 
-В отдельном Python-окружении устанавливаются зависимости и запускается набор тестов:
-
-```powershell
-python -m pip install -r requirements-dev.txt
-python -m pytest -ra
-```
-
-Без `TEST_DATABASE_URL` используется временная SQLite, а проверка перекрывающихся транзакций помечается как пропущенная. Для полного прогона задаётся URL отдельной PostgreSQL 16. Тестовой учётной записи требуется право создавать схемы. Схема каждой проверки удаляется после её завершения.
-
-При запуске [Build and test](../.github/workflows/ci.yml) в GitHub Actions используется PostgreSQL. В артефактах сохраняются отчёт JUnit, список пакетов, коммит, сведения о стенде и результат проверки образа.
+`docker compose exec -T api python -m app.check_runtime` выводит права пользователя контейнера и роли PostgreSQL. Полный цикл описан в [workflow Release checks](../.github/workflows/supply.yml). В нём собираются образы API, PostgreSQL и тестов, сверяются идентификаторы запущенных образов, запускаются тесты с PostgreSQL, SCA, SBOM, Trivy и пассивный ZAP. Отдельные [SAST](../.github/workflows/sast.yml) и [Gitleaks](../.github/workflows/secrets.yml) сохраняют результаты по тому же SHA. Состав Python закреплён в `requirements.lock`, зависимости тестов в `requirements-test.lock`.

@@ -1,0 +1,10 @@
+FROM postgres:16-alpine3.24@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+
+RUN apk upgrade --no-cache \
+    && apk add --no-cache su-exec \
+    && rm /usr/local/bin/gosu /usr/local/bin/su-exec \
+    && sed -i 's/exec gosu postgres /exec su-exec postgres /' /usr/local/bin/docker-entrypoint.sh \
+    && grep -q 'exec su-exec postgres ' /usr/local/bin/docker-entrypoint.sh
+
+COPY db-provision.sh /usr/local/bin/db-provision.sh
+RUN sed -i 's/\r$//' /usr/local/bin/db-provision.sh
