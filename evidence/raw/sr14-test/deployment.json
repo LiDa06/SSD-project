@@ -1,0 +1,8 @@
+{
+  "api_bind": "127.0.0.1",
+  "db_image": "sha256:b3a6e73f6e5a0367207625dd703b4e58b50dcb34b47998ba4bb3584f69bdf326",
+  "api_read_only": true,
+  "db_published_ports": 0,
+  "api_image": "sha256:deeba490018f37e106282ec8a9224bad1dc748b0bcc7bbd04db1f8bf856c7e5d",
+  "previous_product_preserved": true
+}
