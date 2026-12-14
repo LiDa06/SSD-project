@@ -1,0 +1,35 @@
+( 1/13) Installing postgresql-common (1.2-r2)
+  Executing postgresql-common-1.2-r2.pre-install
+( 2/13) Installing lz4-libs (1.10.0-r0)
+( 3/13) Installing libpq (18.7-r0)
+( 4/13) Installing zstd-libs (1.6.0-r1)
+( 5/13) Installing postgresql16-client (16.16-r0)
+( 6/13) Installing icu-data-en (76.1-r1)
+  Executing icu-data-en-76.1-r1.post-install
+  * 
+  * If you need ICU with non-English locales and legacy charset support, install
+  * package icu-data-full.
+  * 
+( 7/13) Installing libgcc (15.2.0-r2)
+( 8/13) Installing libstdc++ (15.2.0-r2)
+( 9/13) Installing icu-libs (76.1-r1)
+(10/13) Installing libsasl (2.1.28-r9)
+(11/13) Installing libldap (2.6.13-r0)
+(12/13) Installing libxml2 (2.13.9-r2)
+(13/13) Installing postgresql16 (16.16-r0)
+  Executing postgresql16-16.16-r0.post-install
+  * 
+  * If you want to use JIT in PostgreSQL, install postgresql16-jit or
+  * postgresql-jit (if you didn't install specific major version of postgresql).
+  * 
+Executing busybox-1.37.0-r31.trigger
+Executing postgresql-common-1.2-r2.trigger
+* find: /usr/share/man: No such file or directory
+* Setting postgresql16 as the default version
+* find: /usr/share/man: No such file or directory
+* 
+* You are using 'postgresql16'. It's recommended to upgrade to the latest
+* major version provided by package 'postgresql18'.
+* Use command 'pg_versions' to switch between versions.
+* 
+OK: 43.9 MiB in 51 packages

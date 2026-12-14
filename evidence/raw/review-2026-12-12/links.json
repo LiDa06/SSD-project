@@ -1,0 +1,31 @@
+{
+  "documents": 22,
+  "sections": 109,
+  "links_checked": 398,
+  "broken_local_links": [],
+  "unavailable_github_commits": [],
+  "reviewed_documents": [
+    "AI_USAGE.md",
+    "audit-ek3.md",
+    "automated-verification-chain.md",
+    "CONTRIBUTIONS.md",
+    "defect-evidence-chain.md",
+    "design-decision.md",
+    "evidence-index.md",
+    "findings-register.md",
+    "PROJECT.md",
+    "release-decision.md",
+    "security-requirements.md",
+    "threat-model.md",
+    "code/README.md",
+    "evidence/additional-analysis.md",
+    "evidence/customer-access.md",
+    "evidence/dynamic.md",
+    "evidence/order-integrity.md",
+    "evidence/order-state.md",
+    "evidence/response-media-type.md",
+    "evidence/session.md",
+    "evidence/supply.md",
+    "evidence/verification.md"
+  ]
+}

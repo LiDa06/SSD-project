@@ -1,0 +1,1 @@
+PostgreSQL 16.16 on x86_64-alpine-linux-musl, compiled by cc (Alpine 15.2.0) 15.2.0, 64-bit

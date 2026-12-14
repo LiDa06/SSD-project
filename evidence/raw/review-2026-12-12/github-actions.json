@@ -1,0 +1,34 @@
+[
+  {
+    "id": 48971725479,
+    "name": "Secret review",
+    "head_sha": "d3b312323709a4d60c46942f5505cbbf5744c43d",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/LiDa06/SSD-project/actions/runs/48971725479"
+  },
+  {
+    "id": 48971725401,
+    "name": "Python security rules",
+    "head_sha": "d3b312323709a4d60c46942f5505cbbf5744c43d",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/LiDa06/SSD-project/actions/runs/48971725401"
+  },
+  {
+    "id": 48971725382,
+    "name": "Build and test",
+    "head_sha": "d3b312323709a4d60c46942f5505cbbf5744c43d",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/LiDa06/SSD-project/actions/runs/48971725382"
+  },
+  {
+    "id": 48971724415,
+    "name": ".github/workflows/supply.yml",
+    "head_sha": "d3b312323709a4d60c46942f5505cbbf5744c43d",
+    "status": "completed",
+    "conclusion": "failure",
+    "html_url": "https://github.com/LiDa06/SSD-project/actions/runs/48971724415"
+  }
+]

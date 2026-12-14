@@ -1,0 +1,10 @@
+Collecting ruff==0.5.0
+  Downloading ruff-0.5.0-py3-none-musllinux_1_2_x86_64.whl.metadata (24 kB)
+Downloading ruff-0.5.0-py3-none-musllinux_1_2_x86_64.whl (10.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.1/10.1 MB 710.9 kB/s  0:00:14
+Installing collected packages: ruff
+Successfully installed ruff-0.5.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
