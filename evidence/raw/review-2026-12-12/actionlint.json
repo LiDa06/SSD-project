@@ -1,0 +1,26 @@
+{
+  "version": "1.7.12",
+  "shellcheck": false,
+  "pyflakes": false,
+  "runs": [
+    {
+      "scope": "before",
+      "files": [
+        ".audit/supply-before.yml"
+      ],
+      "exit_code": 1,
+      "output": ".audit/supply-before.yml:20:22: context \"runner\" is not allowed here. available contexts are \"github\", \"inputs\", \"matrix\", \"needs\", \"secrets\", \"strategy\", \"vars\". see https://docs.github.com/en/actions/learn-github-actions/contexts#context-availability for more details [expression]\n   |\n20 |       SCAN_TEMP: ${{ runner.temp }}/duck-release\n   |                      ^~~~~~~~~~~\n"
+    },
+    {
+      "scope": "after",
+      "files": [
+        ".github\\workflows\\ci.yml",
+        ".github\\workflows\\sast.yml",
+        ".github\\workflows\\secrets.yml",
+        ".github\\workflows\\supply.yml"
+      ],
+      "exit_code": 0,
+      "output": ""
+    }
+  ]
+}

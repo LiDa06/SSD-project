@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-12",
+  "base_commit": "d3b312323709a4d60c46942f5505cbbf5744c43d",
+  "state": "modified working copy from archive; final commit not created",
+  "source_manifest": "sources.sha256",
+  "source_files": 55,
+  "platform": "linux/amd64",
+  "images_file": "image-ids.txt",
+  "test_environment": "test-environment.json",
+  "postgres_version_file": "postgres-version.txt",
+  "postgres_setup": "apk add --no-cache postgresql16 inside the locked test image; initdb --auth=trust; temporary cluster; no published host port",
+  "test_database_url": "postgresql+psycopg://postgres@127.0.0.1:5432/duck_test",
+  "test_command": "python -m pytest -ra --junitxml=/report/pytest-postgresql.xml",
+  "postgres_result": {
+    "tests": 35,
+    "passed": 35,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "sqlite_result": {
+    "tests": 35,
+    "passed": 33,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2
+  },
+  "production_compose_verification": "not completed in this audit; test cluster is separate from the production database image",
+  "full_new_supply_and_dast": "not completed; rerun required on final commit",
+  "human_review": "not confirmed"
+}

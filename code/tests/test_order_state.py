@@ -52,25 +52,31 @@ def test_terminal_order_cannot_be_reopened(engine, order_ids):
 
 
 @pytest.mark.postgres
-def test_overlapping_postgres_updates_recheck_current_state(engine, order_ids):
+@pytest.mark.parametrize("first_operation", ["accept", "cancel"])
+def test_overlapping_postgres_updates_recheck_current_state(engine, order_ids, first_operation):
     if engine.dialect.name != "postgresql":
         pytest.skip("Set TEST_DATABASE_URL to run with PostgreSQL")
 
     order_id, owner, employee = order_ids
     worker_pid = Queue()
 
-    def cancel_in_second_transaction():
+    def run_second_transaction():
         with Session(engine) as db, db.begin():
             db.execute(text("SET LOCAL lock_timeout = '10s'"))
             assert state(db, order_id) == ("Created", None)
             worker_pid.put(db.scalar(text("SELECT pg_backend_pid()")))
-            return cancel(db, order_id, owner)
+            if first_operation == "accept":
+                return cancel(db, order_id, owner)
+            return accept(db, order_id, employee)
 
     with ThreadPoolExecutor(max_workers=1) as pool, Session(engine) as first:
         with first.begin():
             assert state(first, order_id) == ("Created", None)
-            assert accept(first, order_id, employee)
-            later = pool.submit(cancel_in_second_transaction)
+            if first_operation == "accept":
+                assert accept(first, order_id, employee)
+            else:
+                assert cancel(first, order_id, owner)
+            later = pool.submit(run_second_transaction)
             pid = worker_pid.get(timeout=5)
             deadline = monotonic() + 5
             blocking = text("SELECT pg_backend_pid() = ANY(pg_blocking_pids(:pid))")
@@ -79,4 +85,5 @@ def test_overlapping_postgres_updates_recheck_current_state(engine, order_ids):
                 sleep(0.01)
         assert later.result(timeout=5) is False
     with Session(engine) as db:
-        assert state(db, order_id) == ("Processing", employee)
+        expected = ("Processing", employee) if first_operation == "accept" else ("Cancelled", None)
+        assert state(db, order_id) == expected
