@@ -2,7 +2,7 @@
 
 ## Кандидат и область решения
 
-- Кандидат: [зафиксированный SHA](evidence/raw/sr14-build/commit.txt), [исходники и конфигурация](evidence/raw/sr14-build/sources.sha256).
+- Кандидат: [`39e5102ab8a6540ada7b4f9af08fdd78166a453a`](https://github.com/LiDa06/SSD-project/commit/39e5102ab8a6540ada7b4f9af08fdd78166a453a), [исходники и конфигурация](evidence/raw/sr14-build/sources.sha256).
 - Артефакт/стенд: [образы API, PostgreSQL и тестов](evidence/raw/sr14-build/image-ids.txt). API опубликован только на `127.0.0.1`, порт базы доступен внутри сети Compose.
 - Функциональная граница: регистрация и вход, каталог, оформление, чтение, отмена и обработка заказов. Для демонстрации используются синтетические данные.
 - Evidence Index: [индекс свидетельств](evidence-index.md).
