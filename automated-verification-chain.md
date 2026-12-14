@@ -55,4 +55,4 @@ ZAP 2.17.1 работает в режиме `safe`, область `http://api:8
 
 [actionlint 1.7.12](evidence/raw/review-2026-12-12/actionlint.json) воспроизвёл ошибку исходной версии и принял четыре итоговых workflow. [Семь shell-фрагментов](evidence/raw/review-2026-12-12/bash-syntax.json) прошли `bash -n`. В собранном тестовом образе на PostgreSQL 16.16 прошли [35 тестов без пропусков](evidence/raw/review-2026-12-12/pytest-postgresql.xml).
 
-Исправление структуры workflow не является успешным запуском GitHub Actions. Фактическое состояние локальных проверок и необходимость повтора на итоговом SHA приведены в [аудите](audit-ek3.md) и [решении о выпуске](release-decision.md).
+После исправления [Release checks №39](https://github.com/LiDa06/SSD-project/actions/runs/49357473494) прошёл на `39e5102`. Результат учтён в [решении о выпуске](release-decision.md).
